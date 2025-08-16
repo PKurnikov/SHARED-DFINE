@@ -276,3 +276,9 @@ class YAMLConfig(BaseConfig):
             postprocessor = create('postprocessor', postprocessor_cfg_) if postprocessor_cfg_ else None
 
         return evaluator, postprocessor
+    
+    def get_eval_model(self) -> nn.Module:
+        """Возвращает модель для валидации/инференса."""
+        if self.ema is not None:
+            return self.ema.module
+        return self.model

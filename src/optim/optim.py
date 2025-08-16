@@ -17,6 +17,7 @@ AdamW = register()(optim.AdamW)
 
 
 MultiStepLR = register()(lr_scheduler.MultiStepLR)
+PolynomialLR = register()(lr_scheduler.PolynomialLR)
 CosineAnnealingLR = register()(lr_scheduler.CosineAnnealingLR)
 OneCycleLR = register()(lr_scheduler.OneCycleLR)
 LambdaLR = register()(lr_scheduler.LambdaLR)

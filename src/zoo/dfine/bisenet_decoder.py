@@ -13,6 +13,7 @@ class SpatialPath(nn.Module):
                  in_planes, 
                  out_planes, 
                  norm_layer=nn.BatchNorm2d,
+                 freeze=False,
                  freeze_norm_stats=False): #nn.BatchNorm2d
         super(SpatialPath, self).__init__()
         inner_channel = 64
@@ -28,8 +29,15 @@ class SpatialPath(nn.Module):
         self.conv_1x1 = ConvBnRelu(inner_channel, out_planes, 1, 1, 0,
                                    has_bn=True, norm_layer=norm_layer,
                                    has_relu=True, has_bias=False, has_coords=False)
+        if freeze:
+            self.freeze()
+
         if freeze_norm_stats:
             self.freeze_norm_stats(self)
+
+    def freeze(self):
+        for param in self.parameters():
+            param.requires_grad = False
 
     def freeze_norm_stats(self, m: nn.Module):
         for m_ in m.modules():
@@ -337,10 +345,11 @@ class BiSeNetDecoder(nn.Module):
                  in_planes,
                  norm_layer=nn.BatchNorm2d, 
                  head_configs=None,
+                 freeze=False,
                  freeze_norm_stats=False):
         super(BiSeNetDecoder, self).__init__()
 
-        conv_channels = [256, 256] # 128 for small_dfine  [p // 4 for p in in_planes]  # например, [384, 192]
+        conv_channels = [128, 128] # 128 for small_dfine  [p // 4 for p in in_planes]  # например, [384, 192]7
         
         self.global_context = nn.Sequential(
             nn.AdaptiveAvgPool2d(1),
@@ -398,6 +407,9 @@ class BiSeNetDecoder(nn.Module):
                     is_aux=False,
                     norm_layer=norm_layer)
 
+        if freeze:
+            self.freeze()
+
         if freeze_norm_stats:
             self.freeze_norm_stats(self)
             # for head_name, cfg in output_heads.items():
@@ -415,6 +427,10 @@ class BiSeNetDecoder(nn.Module):
         #             has_bn=True, has_relu=True, has_bias=False, norm_layer=norm_layer)
         # ])
 
+    def freeze(self):
+        for param in self.parameters():
+            param.requires_grad = False
+
     def freeze_norm_stats(self, m: nn.Module):
         for m_ in m.modules():
             if isinstance(m_, (nn.BatchNorm1d, nn.BatchNorm2d, nn.BatchNorm3d,
@@ -431,13 +447,14 @@ class BiSeNetDecoder(nn.Module):
 
         global_context = self.global_context(context_blocks[0])
         
-        # global_context = F.interpolate(global_context,
-        #                             size=context_blocks[0].size()[2:],
-        #                             mode='bilinear', align_corners=True)
+        global_context = F.interpolate(global_context,
+                                    size=context_blocks[0].size()[2:],
+                                    mode='bilinear', align_corners=True)
 
         last_fm = global_context
         pred_out = []
 
+        # sizes = [torch.Size([72, 128]), torch.Size([72, 128])]
         for i, (fm, arm, refine) in enumerate(zip(context_blocks[:2], self.arms,
                                                 self.refines)):
             # fm = self.reduce_layers[i](fm)  # добавлено: адаптация

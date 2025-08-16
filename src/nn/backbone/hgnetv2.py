@@ -581,6 +581,14 @@ class HGNetv2(nn.Module):
                 m_.eval()
                 for param in m_.parameters():
                     param.requires_grad = False
+
+                # # Заморозим сами значения статистик
+                # if hasattr(m_, 'running_mean'):
+                #     m_.running_mean.detach_()
+                # if hasattr(m_, 'running_var'):
+                #     m_.running_var.detach_()
+                # if hasattr(m_, 'num_batches_tracked'):
+                #     m_.num_batches_tracked.detach_()
                 if hasattr(m_, 'track_running_stats'):
                     m_.track_running_stats = False
 

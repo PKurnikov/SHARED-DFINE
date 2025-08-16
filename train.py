@@ -63,6 +63,9 @@ def main(args) -> None:
         if "HGNetv2" in cfg.yaml_cfg:
             cfg.yaml_cfg["HGNetv2"]["pretrained"] = False
 
+    # if args.use_ema:
+    cfg.init_ema()
+
     if safe_get_rank() == 0:
         print("cfg: ")
         pprint(cfg.__dict__)

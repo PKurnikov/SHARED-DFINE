@@ -8,8 +8,8 @@ _base_ = [
 
 output_dir = './output/dfine_hgnetv2_m_obj2coco'
 
-use_ema = False  # Enabled by default
-use_amp = False
+use_ema = True  # Enabled by default
+use_amp = True
 
 model='DFINE'
 
@@ -25,9 +25,9 @@ DFINE=dict(
 HGNetv2 = dict(
     name='B2',
     return_idx=[1, 2, 3],
-    freeze_at=3,                        # FOR FREEZE ALL PARAMS !!!
-    # freeze_at=-1,
-    freeze_stem_only=False,             # FOR FREEZE ALL PARAMS !!!
+    # freeze_at=3,                        # FOR FREEZE ALL PARAMS !!!
+    freeze_at=-1,
+    # freeze_stem_only=False,             # FOR FREEZE ALL PARAMS !!!
     freeze_norm=False,
     use_lab=True,
     pretrained=True,
@@ -47,6 +47,7 @@ BiSeNetDecoder=dict(
           out_planes=5
       )
   ],
+  freeze=False,
   freeze_norm_stats=False
 )
 
@@ -77,7 +78,7 @@ DFINETransformer=dict(
   num_points=[3, 6, 3], # [4, 4, 4] [3, 6, 3]
   cross_attn_method='default', # default, discrete
   query_select_method='default', # default, agnostic
-  freeze=True,                           # FOR FREEZE ALL PARAMS !!!
+  freeze=False,                           # FOR FREEZE ALL PARAMS !!!
   freeze_norm_stats=False
 )
 
@@ -97,13 +98,14 @@ HybridEncoder=dict(
   expansion=1.0,
   depth_mult=0.67,
   act='silu',
-  freeze=True,                           # FOR FREEZE ALL PARAMS !!!
+  freeze=False,                           # FOR FREEZE ALL PARAMS !!!
   freeze_norm_stats=False
 )
 
 SpatialPath=dict(
   in_planes=3,
-  out_planes=256, #256 #192 #128 for base BiSeNet, 256 for wider backbone ???
+  out_planes=128, #256 #192 #128 for base BiSeNet, 256 for wider backbone ???
+  freeze=False,
   freeze_norm_stats=False
 )
 
@@ -128,6 +130,10 @@ optimizer = dict(
     betas=(0.9, 0.999),
     weight_decay=0.000125
 )
+
+# (self, params, lr=1e-3, betas=(0.9, 0.999), eps=1e-8,
+#                  weight_decay=0, amsgrad=False):
+
 
 epochs = 56  # early stop
 

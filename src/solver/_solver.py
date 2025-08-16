@@ -199,6 +199,8 @@ class BaseSolver(object):
             state = torch.load(path, map_location="cpu")
 
         # state['model'] = remove_module_prefix(state['model'])
+        # if 'ema' in state and not self.cfg.use_ema:
+        #     state["model"] = state["ema"]["module"]
         self.load_state_dict(state)
 
     def load_tuning_state(self, path: str):

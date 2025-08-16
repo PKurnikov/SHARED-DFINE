@@ -141,7 +141,11 @@ class SharedSolver(BaseSolver):
             
             self.last_epoch += 1
 
-            module = self.ema.module if self.ema else self.model
+            if not self.cfg.use_ema:
+                module = self.model
+            else:
+                module = self.ema.module if self.ema else self.model
+
             test_stats, evaluators = self.evaluate_all(module, epoch=self.last_epoch)
 
             # Extract monitored metric for best model saving

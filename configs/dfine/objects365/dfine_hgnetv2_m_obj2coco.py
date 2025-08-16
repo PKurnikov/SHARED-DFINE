@@ -33,7 +33,7 @@ HGNetv2 = dict(
 )
 
 BiSeNetDecoder=dict(
-  in_planes=[768, 1536],
+  in_planes=[768, 1536], # 384 768 768, 1536
   head_configs=[
       dict(
           name='tractor_plowed',

@@ -33,11 +33,48 @@ optimizer=dict(
     weight_decay=0.000125
 )
 
+# lr_scheduler=dict(
+#   type='MultiStepLR',
+#   milestones=[500],
+#   gamma=0.1,
+# )
+
 lr_scheduler=dict(
   type='MultiStepLR',
   milestones=[500],
   gamma=0.1,
 )
+
+    # def __init__(
+    #     self,
+    #     optimizer: Optimizer,
+    #     milestones: Iterable[int],
+    #     gamma=0.1,
+    #     last_epoch=-1,
+    #     verbose="deprecated",
+    # ):  # noqa: D107
+    #     self.milestones = Counter(milestones)
+    #     self.gamma = gamma
+    #     super().__init__(optimizer, last_epoch, verbose)
+
+# lr_scheduler=dict(
+#   type='PolynomialLR',
+#   # last_epoch=7,
+#   total_iters=50,
+#   power=0.9,
+# )
+
+    # def __init__(
+    #     self,
+    #     optimizer: Optimizer,
+    #     total_iters=5,
+    #     power=1.0,
+    #     last_epoch=-1,
+    #     verbose="deprecated",
+    # ):  # noqa: D107
+    #     self.total_iters = total_iters
+    #     self.power = power
+    #     super().__init__(optimizer, last_epoch, verbose)
 
 lr_warmup_scheduler=dict(
   type='LinearWarmup',

@@ -254,8 +254,9 @@ class DFINECriterion(nn.Module):
         for key, sgm_output in outputs.items():  # правильно итерироваться по dict
             b, c, h, w = sgm_output.size()
             
-            local_batch_size = 24 // get_world_size()
+            local_batch_size = 32 // get_world_size()
             self.min_kept = int(local_batch_size * h * w // 16)
+            # self.min_kept = 512 #int(local_batch_size * h * w // 16)
             
             # Применение argmax только для непустых масок
             masks = []
@@ -277,10 +278,10 @@ class DFINECriterion(nn.Module):
             target = target * valid_mask.long()
             num_valid = valid_mask.sum()
 
-            # if is_dist_available_and_initialized():
-            #     # Aggregate num_valid across processes
-            #     torch.distributed.all_reduce(num_valid)
-            # num_valid = torch.clamp(num_valid / get_world_size(), min=1).item()
+            if is_dist_available_and_initialized():
+                # Aggregate num_valid across processes
+                torch.distributed.all_reduce(num_valid)
+            num_valid = torch.clamp(num_valid / get_world_size(), min=1).item()
 
             prob = F.softmax(sgm_output, dim=1)
             prob = (prob.transpose(0, 1)).reshape(c, -1)
@@ -551,8 +552,8 @@ class DFINECriterion(nn.Module):
 
         ###############################################
         # device = outputs['pred_logits'].device
-        device = self.get_device(outputs)
-        losses = self.fill_missing_losses(losses, self.expected_keys, device)
+        # device = self.get_device(outputs)
+        # losses = self.fill_missing_losses(losses, self.expected_keys, device)
         
         # expected_keys = ['loss_bbox_dn_0', 'loss_bbox_dn_1', 'loss_bbox_dn_2', 'loss_bbox_dn_3', 'loss_bbox_dn_pre',
         #                  'loss_ddf_dn_0', 'loss_ddf_dn_1', 'loss_ddf_dn_2',

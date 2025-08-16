@@ -175,15 +175,21 @@ class BaseConfig(object):
 
     @property
     def ema(self, ) -> nn.Module:
-        if self._ema is None and self.use_ema and self.model is not None:
-            from ..optim import ModelEMA
-
-            self._ema = ModelEMA(self.model, self.ema_decay, self.ema_warmups)
         return self._ema
+        # if self._ema is None and self.use_ema and self.model is not None:
+        #     from ..optim import ModelEMA
+
+        #     self._ema = ModelEMA(self.model, self.ema_decay, self.ema_warmups)
+        # return self._ema
 
     @ema.setter
     def ema(self, obj):
         self._ema = obj
+
+    def init_ema(self):
+        if self._ema is None and self.model is not None:
+            from ..optim import ModelEMA
+            self._ema = ModelEMA(self.model, self.ema_decay, self.ema_warmups)
 
     @property
     def scaler(self) -> GradScaler:

@@ -53,7 +53,7 @@ class RandomCrop(T.RandomCrop):
         else:
             inp_w, inp_h = inputs[0][0].size
             ratio = inp_w / inp_h
-            random_w = random.randint(inp_w // 3, inp_w)
+            random_w = random.randint(inp_w // 1.6, inp_w)
             random_h = int(random_w / ratio)
             super().__init__([random_h, random_w])
             return super().forward(*inputs)

@@ -41,7 +41,10 @@ class DetSolver(BaseSolver):
             "epoch": -1,
         }
         if self.last_epoch > 0:
+            # !!!
+            # module = self.ema.module if self.ema else self.model
             module = self.ema.module if self.ema else self.model
+            # !!!
             test_stats, coco_evaluator = evaluate(
                 module,
                 self.criterion,
@@ -109,7 +112,10 @@ class DetSolver(BaseSolver):
                 for checkpoint_path in checkpoint_paths:
                     dist_utils.save_on_master(self.state_dict(), checkpoint_path)
 
+            # !!!
             module = self.ema.module if self.ema else self.model
+            # !!!
+            module = self.model
             test_stats, coco_evaluator = evaluate(
                 module,
                 self.criterion,

@@ -145,7 +145,7 @@ def train_one_epoch(
 
     # Создаем итераторы и определяем минимальную длину для одной эпохи
     data_iters = [iter(dl) for dl in data_loaders]
-    max_len = 50 #max(len(dl) for dl in data_loaders) * world_size
+    max_len = max(len(dl) for dl in data_loaders) * world_size
 
     for i, _ in enumerate(metric_logger.log_every(range(max_len), print_freq, header)):
         samples_list = []
@@ -177,7 +177,7 @@ def train_one_epoch(
 
         if scaler is not None:
             with torch.autocast(device_type=str(device), cache_enabled=True):
-                outputs = model(samples, targets=targets, mode=1) # 0 for det only and 2 for shared
+                outputs = model(samples, targets=targets, mode=2) # 0 for det only and 2 for shared
                 
 
             if check_numerics(outputs):
@@ -226,7 +226,7 @@ def train_one_epoch(
             #     if param.requires_grad:
             #         print(f"Parameter still requires grad: {name}")
 
-            outputs = model(samples, targets=targets, mode=1)
+            outputs = model(samples, targets=targets, mode=2)
             loss_dict = criterion(outputs, targets, **metas)
 
             loss: torch.Tensor = sum(loss_dict.values())
@@ -295,6 +295,28 @@ def compute_iou(pred_mask, target_mask, num_classes):
     return torch.mean(torch.tensor(iou_scores)) if iou_scores else 0.0, ious_scores
     # return torch.mean(torch.tensor(iou_scores)) if iou_scores else 0.0
 
+def extract_class_boundaries(mask, num_classes = 6, thickness=15):
+    """
+    Выделяет границы для конкретного класса и заливает их тем же class_id.
+    mask: 2D numpy array с целочисленными метками классов.
+    class_id: int — ID класса, для которого выделяем границы.
+    thickness: толщина границы (в пикселях).
+    """
+    mask = mask.astype(np.int32)
+    kernel = np.ones((thickness, thickness), np.uint8)
+    # Общая маска для всех классов
+    boundary_mask = np.zeros_like(mask, dtype=np.int32)
+    for class_id in range(num_classes):
+        class_mask = (mask == class_id).astype(np.uint8)
+        dilated = cv2.dilate(class_mask, kernel)
+        eroded = cv2.erode(class_mask, kernel)
+
+        # Граница: там, где дилатированная и эродированная версии различаются
+        boundary = (dilated != eroded).astype(np.uint8)
+        boundary_mask[boundary > 0] = class_id
+
+    return boundary_mask
+
 @torch.no_grad()
 def evaluate(
     model: torch.nn.Module,
@@ -348,7 +370,23 @@ def evaluate(
 
             # TODO: временное решение для валидации сегментации, необходимо переписать !!!
             if (isinstance(outputs, torch.Tensor)):
-                segmetric.update(outputs.cpu().detach().numpy(), targets_tensor.cpu().detach().numpy())
+                outputs_ = outputs.cpu().detach().numpy()
+                targets_tensor_ = targets_tensor.cpu().detach().numpy()
+                if data_loader.dataset.dataset_source == 'tractor_plowed':
+                    # outputs_ и targets_tensor_ имеют форму (1, H, W) → убираем "1"
+                    outputs_resized = cv2.resize(outputs_[0], (640, 320), interpolation=cv2.INTER_NEAREST)
+                    targets_resized = cv2.resize(targets_tensor_[0], (640, 320), interpolation=cv2.INTER_NEAREST)
+
+                    # Если нужно вернуть обратно форму (1, H, W):
+                    outputs_resized = outputs_resized[np.newaxis, ...]
+                    targets_resized = targets_resized[np.newaxis, ...]
+                    # Для каждого сэмпла выделяем границы
+                    outputs_boundary = np.array([extract_class_boundaries(o, 6, thickness=10) for o in outputs_resized])
+                    targets_boundary = np.array([extract_class_boundaries(t, 6, thickness=10) for t in targets_resized])
+
+                    segmetric.update(outputs_boundary, targets_boundary)
+                else:
+                    segmetric.update(outputs_, targets_tensor_)
     # Синхронизация для DDP
     metric_logger.synchronize_between_processes()
 
