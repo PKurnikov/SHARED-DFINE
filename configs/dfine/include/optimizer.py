@@ -33,10 +33,16 @@ optimizer=dict(
     weight_decay=0.000125
 )
 
+# lr_scheduler=dict(
+#   type='MultiStepLR',
+#   milestones=[500],
+#   gamma=0.1,
+# )
+
 lr_scheduler=dict(
-  type='MultiStepLR',
-  milestones=[500],
-  gamma=0.1,
+  type='PolynomialLR',
+  total_iters=50,
+  power=0.9,
 )
 
 lr_warmup_scheduler=dict(

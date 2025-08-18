@@ -42,7 +42,7 @@
                 "4",
                 "train.py",
                 "-c",
-                "configs/dfine/objects365/dfine_hgnetv2_m_obj2coco.py",
+                "configs/dfine/custom/shared_tractor/dfine_hgnetv2_m_obj2coco.py",
                 // "configs/dfine/objects365/dfine_hgnetv2_m_obj2coco.yml",
                 "--use-amp",  // ← Include this only if you want AMP
                 // "-r",

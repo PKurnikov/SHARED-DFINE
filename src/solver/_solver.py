@@ -173,8 +173,8 @@ class BaseSolver(object):
         for k, v in self.__dict__.items():
             if hasattr(v, 'load_state_dict') and k in state:
                 # # !!!!!!!!!!!!!!!!!!!!!
-                # if (k == 'optimizer'):
-                #     continue
+                if (k == 'optimizer'):
+                    continue
                 # # !!!!!!!!!!!!!!!!!!!!!
                 v = dist_utils.de_parallel(v)
                 v.load_state_dict(state[k]) # , strict=False
@@ -199,6 +199,10 @@ class BaseSolver(object):
             state = torch.load(path, map_location="cpu")
 
         # state['model'] = remove_module_prefix(state['model'])
+
+        if 'ema' in state and not self.cfg.use_ema:
+            state["model"] = state["ema"]["module"]
+
         self.load_state_dict(state)
 
     def load_tuning_state(self, path: str):
